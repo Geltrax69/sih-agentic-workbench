@@ -45,7 +45,8 @@ class _FakeModelHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             import json
-            content = json.dumps({"primary": "E1", "secondary": "NONE"})
+            prompt = json.loads(body)["messages"][-1]["content"]
+            content = "SUPPORTED" if "Statement:" in prompt else "Over-temperature shutdowns are caused by coolant loss [1]."
             payload = (
                 '{"choices":[{"message":{"role":"assistant","content":"'
                 + content.replace('"', '\\"')

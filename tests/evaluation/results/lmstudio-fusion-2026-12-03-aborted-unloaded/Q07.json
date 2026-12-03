@@ -1,0 +1,14 @@
+{
+  "case": {
+    "id": "Q07",
+    "category": "numeric",
+    "question": "What temperature and maximum output-token count does the manuscript's normal task-generation path use?",
+    "expected": "Temperature 0.3 and maximum 800 output tokens. This differs from the pilot's 160-token cap.",
+    "pages": [
+      4,
+      5
+    ]
+  },
+  "wall_seconds": 0.11378808389417827,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

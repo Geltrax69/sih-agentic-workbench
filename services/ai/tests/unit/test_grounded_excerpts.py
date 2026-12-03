@@ -92,28 +92,6 @@ async def test_judge_failure_is_retained_as_unsupported_claim(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_all_generators_failing_cannot_trigger_synthesis(monkeypatch):
-    async def forbidden(*args, **kwargs):
-        raise AssertionError("Do not generate an answer from failed candidates")
-    monkeypatch.setattr(models_client, "generate", forbidden)
-    assert await multi_model.synthesize("m", BLOCK, "What limit?", [
-        multi_model.ModelAnswer(model="a", answer="", error="offline"),
-    ]) == excerpts.REFUSAL
-
-
-@pytest.mark.asyncio
-async def test_default_union_retains_complementary_facts_without_another_model(monkeypatch):
-    async def forbidden(*args, **kwargs):
-        raise AssertionError("Default combination must not call a synthesizer model")
-    monkeypatch.setattr(models_client, "generate", forbidden)
-    answer = await multi_model.synthesize("m", BLOCK, "What limits and inspections?", [
-        multi_model.ModelAnswer(model="a", answer="The coolant limit is 45 degrees. [1]"),
-        multi_model.ModelAnswer(model="b", answer="Inspect bearings every 30 days. [2]"),
-    ])
-    assert "45 degrees" in answer and "30 days" in answer
-
-
-@pytest.mark.asyncio
 async def test_positive_value_is_not_an_exact_quote_of_negative_value(monkeypatch):
     calls = []
     async def reject(*args, **kwargs):
@@ -211,3 +189,56 @@ def test_explicit_numeric_row_condition_excludes_other_rows():
     block = "[1] (capacity.pdf)\nTable row: Users = 10; Latency = 8.2.\n\nTable row: Users = 25; Latency = 12.3."
     assert excerpts.candidate_ids(block, "At 25 active users, what latency was measured?") == ["E2"]
     assert set(excerpts.candidate_ids(block, "At 10 or 25 users, what latency was measured?")) == {"E1", "E2"}
+
+
+# --- 2026-12-03 verifier repairs ----------------------------------------------
+
+def test_verdict_tolerates_punctuation_but_stays_strict():
+    assert verifier.parse_verdict("SUPPORTED.") and verifier.parse_verdict("**SUPPORTED**\n")
+    assert not verifier.parse_verdict("NOT_SUPPORTED.")
+    assert not verifier.parse_verdict("SUPPORTED, mostly")
+    assert verifier.parse_verdict("YES") and not verifier.parse_verdict("NO") and not verifier.parse_verdict("yes, partly")
+
+
+def test_filler_lines_are_not_claims():
+    assert verifier.is_filler("No, it does not.") and verifier.is_filler("*   [1]")
+    assert not verifier.is_filler("No, passwords must be rotated every 90 days [1].")
+
+
+@pytest.mark.asyncio
+async def test_uncited_correct_sentence_gets_matched_source(monkeypatch):
+    async def judge(*a, **k):
+        return "SUPPORTED."
+    monkeypatch.setattr(models_client, "generate", judge)
+    claims = await verifier.verify(BLOCK, "How often?", "You should inspect the bearings every 30 days.")
+    assert claims[0]["supported"] and claims[0]["source"] == 2 and claims[0]["auto_cited"]
+
+
+@pytest.mark.asyncio
+async def test_uncited_wrong_number_is_not_auto_cited(monkeypatch):
+    async def forbidden(*a, **k):
+        raise AssertionError("no judge call for an unmatched sentence")
+    monkeypatch.setattr(models_client, "generate", forbidden)
+    claims = await verifier.verify(BLOCK, "How often?", "Inspect the bearings every 90 days.")
+    assert not claims[0]["supported"] and "no source clearly matches" in claims[0]["reason"]
+
+
+@pytest.mark.asyncio
+async def test_invented_citation_number_is_rejected(monkeypatch):
+    claims = await verifier.verify(BLOCK, "q", "Inspect the bearings every 30 days [9].")
+    assert not claims[0]["supported"] and "does not exist" in claims[0]["reason"]
+
+
+@pytest.mark.asyncio
+async def test_judge_calls_run_in_parallel(monkeypatch):
+    running, peak = 0, 0
+    async def judge(*a, **k):
+        nonlocal running, peak
+        running += 1; peak = max(peak, running)
+        await asyncio.sleep(.02)
+        running -= 1
+        return "SUPPORTED"
+    monkeypatch.setattr(models_client, "generate", judge)
+    answer = " ".join(["Coolant may reach a limit of 45 degrees [1]."] * 4)
+    claims = await verifier.verify(BLOCK, "q", answer)
+    assert all(c["supported"] for c in claims) and peak > 1

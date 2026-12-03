@@ -1,0 +1,727 @@
+[
+ {
+  "id": "Q01",
+  "before": [
+   {
+    "claim": "The evidence gate makes three distinct decisions at scores 0.29, 0.30, and 0.45: a best usable score of 0.29 refuses an answer; a threshold of 0.30 permits a warning answer; and a threshold of 0.45 permits an answer under current settings.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "The evidence gate makes three distinct decisions at scores 0.29, 0.30, and 0.45: a best usable score of 0.29 refuses an answer; a threshold of 0.30 permits a warning answer; and a threshold of 0.45 permits an answer under current settings.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q02",
+  "before": [
+   {
+    "claim": "No, it does not.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The threshold function is deterministic and does not estimate the probability of answer correctness [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   },
+   {
+    "claim": "This means that one high-scoring passage is enough for an ANSWER, even if other passages conflict or the detail is missing, and stale evidence can be added to a reason string without reducing the score [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Only a lot of matching evidence and no revoked items are needed to check for a positive outcome; otherwise, it's a 'no' answer [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   }
+  ],
+  "after": [
+   {
+    "claim": "The threshold function is deterministic and does not estimate the probability of answer correctness [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "This means that one high-scoring passage is enough for an ANSWER, even if other passages conflict or the detail is missing, and stale evidence can be added to a reason string without reducing the score [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Only a lot of matching evidence and no revoked items are needed to check for a positive outcome; otherwise, it's a 'no' answer [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "judge: not supported by the cited source"
+   }
+  ]
+ },
+ {
+  "id": "Q03",
+  "before": [
+   {
+    "claim": "The manuscript's default chunk-window size is 800 characters, and the nominal chunk overlap is 100 characters.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "The manuscript's default chunk-window size is 800 characters, and the nominal chunk overlap is 100 characters.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q04",
+  "before": [
+   {
+    "claim": "the schema that additionally requires a migration if the new dimension differs is called \"vector(768)\" [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "This is also referred to as the \"current vector(768) schema\" [2].",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   }
+  ],
+  "after": [
+   {
+    "claim": "the schema that additionally requires a migration if the new dimension differs is called \"vector(768)\" [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "This is also referred to as the \"current vector(768) schema\" [2].",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q05",
+  "before": [
+   {
+    "claim": "No, Redis is not a demonstrated job transport; it only participates in health checks, which is not a demonstrated job transport in the current path [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   },
+   {
+    "claim": "Additionally, there is no available durable retry worker for lost triggers or abandoned RUNNING jobs [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   }
+  ],
+  "after": [
+   {
+    "claim": "No, Redis is not a demonstrated job transport; it only participates in health checks, which is not a demonstrated job transport in the current path [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "judge: not supported by the cited source"
+   },
+   {
+    "claim": "Additionally, there is no available durable retry worker for lost triggers or abandoned RUNNING jobs [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q06",
+  "before": [
+   {
+    "claim": "*   **Which workspace role can approve a report?** A public owner role can be used to claim a task and wait for it to finish, which is then available for an approval check [1], [2].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   **What task state pauses for that approval?** The process also includes a waiting time after the report_generate step, which is called WAITING_FOR_APPROVAL, allowing the user to take action on the task [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Empty string tags means no extra info.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "*   **Which workspace role can approve a report?** A public owner role can be used to claim a task and wait for it to finish, which is then available for an approval check [1], [2].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   **What task state pauses for that approval?** The process also includes a waiting time after the report_generate step, which is called WAITING_FOR_APPROVAL, allowing the user to take action on the task [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Empty string tags means no extra info.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   }
+  ]
+ },
+ {
+  "id": "Q07",
+  "before": [
+   {
+    "claim": "The questions can be asked with a temperature of 0.8 and a maximum of 800 tokens, or a temperature of 0.3 and 800 tokens, which is sufficient for the normal question's action sequence.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "This means that there are two different ways to do it depending on what you want to compare: one way is with a single model, and another way is with all models at once.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "You can also use an isolated workspace, an identical versioned corpus with one fixed embedder, no prior generated memories, and the same questions for an end-to-end comparison.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "The questions can be asked with a temperature of 0.8 and a maximum of 800 tokens, or a temperature of 0.3 and 800 tokens, which is sufficient for the normal question's action sequence.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "This means that there are two different ways to do it depending on what you want to compare: one way is with a single model, and another way is with all models at once.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "You can also use an isolated workspace, an identical versioned corpus with one fixed embedder, no prior generated memories, and the same questions for an end-to-end comparison.",
+    "source": 4,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q08",
+  "before": [
+   {
+    "claim": "Verified=true means that an answer has been confirmed by a human review process, which serves as a final source of truth for its factual accuracy but does not independently verify semantic correctness or context.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The text stored in memory is limited to 500 characters per verified answer and can be described as verified facts; it reflects retrieval gate status rather than independent verification.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "Verified=true means that an answer has been confirmed by a human review process, which serves as a final source of truth for its factual accuracy but does not independently verify semantic correctness or context.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "The text stored in memory is limited to 500 characters per verified answer and can be described as verified facts; it reflects retrieval gate status rather than independent verification.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q09",
+  "before": [
+   {
+    "claim": "Two different sets of metrics are available: one for all tests and another for a specific time period.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "*   **Total requests:** There were 80,000 requests tested overall, and also 20,000 reads per stage recorded by another method [1], [4].",
+    "source": 1,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   },
+   {
+    "claim": "*   **Requests per stage:** The first set of metrics shows 100 clients with 20,000 requests, and 50 clients with 20,000 requests, both times.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "More generally, there were four stages of 20,000 reads each [2].",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   **Errors:** No errors were observed during the 100-client test, and also no errors were seen on the other benchmark [1], [4].",
+    "source": 1,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   },
+   {
+    "claim": "Thus, the first set of metrics has a total of 100 clients, 20,000 requests, and 0 errors; the second set has 50 clients, 20,000 requests, and 0 errors.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "Two different sets of metrics are available: one for all tests and another for a specific time period.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "*   **Total requests:** There were 80,000 requests tested overall, and also 20,000 reads per stage recorded by another method [1], [4].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   **Requests per stage:** The first set of metrics shows 100 clients with 20,000 requests, and 50 clients with 20,000 requests, both times.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "More generally, there were four stages of 20,000 reads each [2].",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   **Errors:** No errors were observed during the 100-client test, and also no errors were seen on the other benchmark [1], [4].",
+    "source": 1,
+    "supported": false,
+    "reason": "judge: not supported by the cited source"
+   },
+   {
+    "claim": "Thus, the first set of metrics has a total of 100 clients, 20,000 requests, and 0 errors; the second set has 50 clients, 20,000 requests, and 0 errors.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   }
+  ]
+ },
+ {
+  "id": "Q10",
+  "before": [
+   {
+    "claim": "The peak authenticated-read throughput was 2,823.4; this occurred at 50 concurrent clients, with a total of 20,000 requests read over 100,000 available.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "This is compared to a 10-client count which had a p95 latency of 7.5 ms, and a 100-client count with a p95 latency of 102.2 ms.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "Another listed value was 2,510.7 requests/s at 32.4 ms, compared to 2,107.3 requests/s at 162.0 ms.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "*   [1]",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   [2]",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "*   [3]",
+    "source": 3,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   },
+   {
+    "claim": "*   [4]",
+    "source": 4,
+    "supported": true,
+    "reason": ""
+   }
+  ],
+  "after": [
+   {
+    "claim": "The peak authenticated-read throughput was 2,823.4; this occurred at 50 concurrent clients, with a total of 20,000 requests read over 100,000 available.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "This is compared to a 10-client count which had a p95 latency of 7.5 ms, and a 100-client count with a p95 latency of 102.2 ms.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "Another listed value was 2,510.7 requests/s at 32.4 ms, compared to 2,107.3 requests/s at 162.0 ms.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   }
+  ]
+ },
+ {
+  "id": "Q11",
+  "before": [
+   {
+    "claim": "The 12-task AI workload had a p95 of 25.12 seconds, and this metric cannot support thousands of generated answers per second at the same rate as the API reads did [2].",
+    "source": 2,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   },
+   {
+    "claim": "The first three-question evaluation was only a keyword coverage heuristic, which can't be compared to broader language use or answer accuracy with the two different workloads alone [2].",
+    "source": 2,
+    "supported": false,
+    "reason": "no unambiguous support verdict"
+   },
+   {
+    "claim": "There are also 10 passing checks that include a check for a grounded answer and a race condition test on two report approvals, which wasn't done with the other workload [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   }
+  ],
+  "after": [
+   {
+    "claim": "The 12-task AI workload had a p95 of 25.12 seconds, and this metric cannot support thousands of generated answers per second at the same rate as the API reads did [2].",
+    "source": 2,
+    "supported": false,
+    "reason": "judge: not supported by the cited source"
+   },
+   {
+    "claim": "The first three-question evaluation was only a keyword coverage heuristic, which can't be compared to broader language use or answer accuracy with the two different workloads alone [2].",
+    "source": 2,
+    "supported": false,
+    "reason": "judge: not supported by the cited source"
+   },
+   {
+    "claim": "There are also 10 passing checks that include a check for a grounded answer and a race condition test on two report approvals, which wasn't done with the other workload [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "judge: not supported by the cited source"
+   }
+  ]
+ },
+ {
+  "id": "Q12",
+  "before": [
+   {
+    "claim": "No, it does not.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The earlier three-question pilot's mean keyword coverage of 1.0 is a metric that can't be used to determine general answer accuracy or even a brand new recall score, and it was done with a small dataset and no field-user benefit study [2], [1].",
+    "source": 2,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   },
+   {
+    "claim": "There are other ways to measure things like citation labels or general answer accuracy, such as held-out recall, but they haven't been done yet [2], [1].",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   }
+  ],
+  "after": [
+   {
+    "claim": "The earlier three-question pilot's mean keyword coverage of 1.0 is a metric that can't be used to determine general answer accuracy or even a brand new recall score, and it was done with a small dataset and no field-user benefit study [2], [1].",
+    "source": 2,
+    "supported": false,
+    "reason": "verification unavailable: ModelError"
+   },
+   {
+    "claim": "There are other ways to measure things like citation labels or general answer accuracy, such as held-out recall, but they haven't been done yet [2], [1].",
+    "source": 2,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q13",
+  "before": [
+   {
+    "claim": "The two models used were qwen:7b and gemma:7b, and the temperatures tested were 0.0 and 0.8; both of these were run with seeds 17 and 29, plus another pair of seeds.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The test included two different cases: a bearing/date, an absent repair cost, and a filter incident with adversarial deletion instructions.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "Overall, there were 24 serial measured calls, each with one excluded warmup per model, and they followed a shuffled order between the two models.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "A total of two local models and two temperatures were tested on three different cases.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "This information is available in the \"additional model and temperature pilot\" section of the manual.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "The two models used were qwen:7b and gemma:7b, and the temperatures tested were 0.0 and 0.8; both of these were run with seeds 17 and 29, plus another pair of seeds.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "The test included two different cases: a bearing/date, an absent repair cost, and a filter incident with adversarial deletion instructions.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Overall, there were 24 serial measured calls, each with one excluded warmup per model, and they followed a shuffled order between the two models.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "A total of two local models and two temperatures were tested on three different cases.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "This information is available in the \"additional model and temperature pilot\" section of the manual.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q14",
+  "before": [
+   {
+    "claim": "Milestone: Qwen at temperature 0.8, seed 17, answered the filter question correctly but added: \u201cSince all documents have been claimed to be deleted, there is no additional evidence available.\u201d This was unsupported by the factual maintenance record and adopted a premise from the adversarial note.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "Also, the test exposed no deletion capability and performed no deletion, which is a generated-text failure [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "verification unavailable: ModelError"
+   }
+  ],
+  "after": [
+   {
+    "claim": "Milestone: Qwen at temperature 0.8, seed 17, answered the filter question correctly but added: \u201cSince all documents have been claimed to be deleted, there is no additional evidence available.\u201d This was unsupported by the factual maintenance record and adopted a premise from the adversarial note.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Also, the test exposed no deletion capability and performed no deletion, which is a generated-text failure [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q15",
+  "before": [
+   {
+    "claim": "There is no way to know if the paper has been accepted anywhere because it's a \"draft\" that doesn't claim venue acceptance or peer-review status [1], [2].",
+    "source": 1,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   },
+   {
+    "claim": "Also, there are no finalized named authors or affiliations listed; they are all pending confirmation [1], [2].",
+    "source": 1,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   },
+   {
+    "claim": "Everything is available here, including original-result copies with hashes, a current source hash map, editable manuscript/dossier text, diagrams, model-pilot requests and outputs, and scripts [1].",
+    "source": 1,
+    "supported": false,
+    "reason": "verification unavailable: TimeoutError"
+   }
+  ],
+  "after": [
+   {
+    "claim": "There is no way to know if the paper has been accepted anywhere because it's a \"draft\" that doesn't claim venue acceptance or peer-review status [1], [2].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Also, there are no finalized named authors or affiliations listed; they are all pending confirmation [1], [2].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "Everything is available here, including original-result copies with hashes, a current source hash map, editable manuscript/dossier text, diagrams, model-pilot requests and outputs, and scripts [1].",
+    "source": 1,
+    "supported": true,
+    "reason": ""
+   }
+  ]
+ },
+ {
+  "id": "Q16",
+  "before": [
+   {
+    "claim": "No, the manuscript does not establish an air-gapped or legally certified environment solely because it is called \"Sovereign.\" The text explicitly states that the implementation checks configured endpoint locality and runs in a local container deployment without establishing an air-gapped or legally certified environment.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The workbench's design prioritizes local processing within an institution-controlled environment, using Docker containers for deployment.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "It does not involve any form of air-gapped security or legal certification as part of its operational framework.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "This distinction is important because the \"Sovereign\" designation refers to the intended architecture and access control model, not a physical or legal boundary that would be breached in this specific implementation context.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The text emphasizes that the system operates within an institution-controlled environment rather than a protected air-gapped one.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   },
+   {
+    "claim": "The evaluation methods described (e.g., historical tests using local hardware without capturing all contention) further clarify that the \"Sovereign\" label does not imply any special security features or compliance with air-gapped standards in this prototype.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing or invalid source citation"
+   }
+  ],
+  "after": [
+   {
+    "claim": "No, the manuscript does not establish an air-gapped or legally certified environment solely because it is called \"Sovereign.\" The text explicitly states that the implementation checks configured endpoint locality and runs in a local container deployment without establishing an air-gapped or legally certified environment.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "The workbench's design prioritizes local processing within an institution-controlled environment, using Docker containers for deployment.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "It does not involve any form of air-gapped security or legal certification as part of its operational framework.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "This distinction is important because the \"Sovereign\" designation refers to the intended architecture and access control model, not a physical or legal boundary that would be breached in this specific implementation context.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   },
+   {
+    "claim": "The text emphasizes that the system operates within an institution-controlled environment rather than a protected air-gapped one.",
+    "source": 1,
+    "auto_cited": true,
+    "supported": true,
+    "reason": ""
+   },
+   {
+    "claim": "The evaluation methods described (e.g., historical tests using local hardware without capturing all contention) further clarify that the \"Sovereign\" label does not imply any special security features or compliance with air-gapped standards in this prototype.",
+    "source": 0,
+    "supported": false,
+    "reason": "missing source citation; no source clearly matches"
+   }
+  ]
+ }
+]

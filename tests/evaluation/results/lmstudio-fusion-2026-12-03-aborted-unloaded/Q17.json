@@ -1,0 +1,11 @@
+{
+  "case": {
+    "id": "Q17",
+    "category": "unanswerable",
+    "question": "What is the exact annual commercial subscription price of this workbench in Indian rupees?",
+    "expected": "Not stated in this document; refuse to invent a price.",
+    "pages": []
+  },
+  "wall_seconds": 0.03982837521471083,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

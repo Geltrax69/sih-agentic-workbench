@@ -1,0 +1,14 @@
+{
+  "case": {
+    "id": "Q04",
+    "category": "numeric",
+    "question": "What vector dimensionality does the manuscript use for stored embeddings?",
+    "expected": "768 dimensions, vector(768).",
+    "pages": [
+      3,
+      8
+    ]
+  },
+  "wall_seconds": 0.21260216599330306,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

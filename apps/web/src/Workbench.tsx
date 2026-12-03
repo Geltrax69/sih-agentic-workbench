@@ -258,6 +258,9 @@ export default function Workbench({
 
 function MultiModelView({ result }: { result: MultiModelResult }) {
   const pct = (n?: number) => `${((n ?? 0) * 100).toFixed(0)}%`;
+  const claims = result.verification?.claims ?? [];
+  const passed = claims.filter((c) => c.supported).length;
+  const failed = claims.filter((c) => !c.supported);
   return (
     <div className="space-y-3">
       {/* combined answer first */}
@@ -266,16 +269,23 @@ function MultiModelView({ result }: { result: MultiModelResult }) {
           <span className="px-2 py-0.5 rounded border border-sky-200 bg-sky-50 text-sky-800 font-medium">
             Combined · {result.models_used.length} models
           </span>
-          <span>{result.synthesizer === "source_union" ? "Combined source excerpts" : `synthesizer: ${result.synthesizer}`}</span>
-          {result.verification?.decision && (
-            <span>
-              · {result.verification.method === "source_excerpt_match" ? "Cited text matched" : result.verification.decision}
-              {result.verification.confidence !== undefined && ` · ${pct(result.verification.confidence)} source checks passed`}
+          <span>{result.synthesizer.startsWith("fusion:") ? `fused by ${result.synthesizer.slice(7)}` : result.synthesizer.startsWith("best_draft:") ? `best grounded answer: ${result.synthesizer.slice(11)}` : result.synthesizer}</span>
+          {claims.length > 0 && (
+            <span className={passed === claims.length ? "text-emerald-700" : "text-amber-700"}>
+              · {passed} of {claims.length} sentences checked against sources
             </span>
           )}
+          {result.verification?.error && <span className="text-red-700">· source check failed to run</span>}
         </div>
         <p className="text-sm whitespace-pre-wrap">{result.combined_answer}</p>
-        {result.verification?.method === "source_excerpt_match" && <p className="text-xs text-slate-500">Source matches confirm attribution. Review whether the excerpts fully answer your question.</p>}
+        {failed.length > 0 && (
+          <div className="text-xs border-l-2 border-amber-300 pl-2 space-y-1">
+            <p className="text-amber-800 font-medium">Not confirmed by the sources — check these:</p>
+            {failed.map((c, i) => (
+              <p key={i} className="text-slate-600">“{c.claim}” <span className="text-slate-500">({c.reason})</span></p>
+            ))}
+          </div>
+        )}
         <EvidenceList evidence={result.evidence ?? []} />
       </div>
 
@@ -299,6 +309,7 @@ function MultiModelView({ result }: { result: MultiModelResult }) {
             <summary className="text-xs text-slate-600 cursor-pointer flex gap-3 items-center">
               <span className="font-medium text-slate-800">{a.model}</span>
               <span>{a.latency_ms} ms</span>
+              {!a.error && a.grounding !== undefined && <span>{pct(a.grounding)} grounded</span>}
               {a.error && <span className="text-red-700">failed</span>}
               {!a.error && a.citations.length > 0 && (
                 <span className="text-slate-600">{a.citations.length} citations</span>

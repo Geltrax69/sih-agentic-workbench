@@ -199,7 +199,7 @@ def register_internal(app: FastAPI) -> None:
             "models_used": [a.model for a in result.answers],
             "individual_answers": [
                 {"model": a.model, "answer": a.answer, "citations": a.citations,
-                 "latency_ms": a.latency_ms, "error": a.error}
+                 "latency_ms": a.latency_ms, "error": a.error, "grounding": a.grounding}
                 for a in result.answers
             ],
             "agreement": result.agreement,

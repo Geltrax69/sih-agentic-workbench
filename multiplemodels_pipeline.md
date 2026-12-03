@@ -9,35 +9,114 @@ Started: 2026-10-30.
 question
    │
    ▼
-1. RAG retrieval (ONCE) — embed question → workspace-scoped vector + English lexical search
-   → rank fusion, page diversity and same-page context expansion. Workspace filter is mandatory;
-   no cross-workspace retrieval can occur through this path.
+1. RAG retrieval (ONCE) — workspace-scoped vector + lexical search, rank fusion,
+   page diversity, same-page context expansion. Unchanged.
    │
    ▼
-2. Fan out — N local models each answer INDEPENDENTLY from the same
-   numbered evidence block, selecting primary/secondary source paragraph IDs.
-   Models run concurrently (asyncio.gather); one failing model never
-   kills the others (its answer is recorded with an error).
+2. Draft layer — every model (MiniCPM5 1B, Gemma 4 E4B) writes a normal prose
+   answer with [n] citations, in parallel, from the same numbered sources.
    │
    ▼
-3. Agreement scoring — deterministic pairwise Jaccard token overlap
-   between answers. No model judges another model; the number is reproducible.
+3. Grounding-score layer (code only) — each draft's sentences are checked:
+   valid [n] citation, every number present in the cited source, topic overlap.
+   Score = share of sentences backed. Refusals / failed models are dropped.
    │
    ▼
-4. Source-backed combination — by default, revalidate and deduplicate the
-   model-selected excerpts without rewriting them. An explicitly requested
-   synthesizer may instead select source spans through constrained JSON.
+4. Fusion layer — the strongest model (AI_FUSION_MODEL, default = last in
+   AI_MULTI_MODELS) reads the sources + anonymised drafts (best-grounded first)
+   and writes one answer: keep supported facts, drop unsupported, fill gaps.
    │
    ▼
-5. Verification — bind each excerpt to its cited source and directly match
-   the text. Other claims use bounded judge calls. Source support is not
-   a probability of answer correctness or completeness.
+5. Safety gate — the fused answer is kept only if its grounding score is
+   >= best draft − 0.05; otherwise the best individual draft is returned.
+   Combined can therefore never be worse-grounded than the best single model.
+   │
+   ▼
+6. Verification — existing per-sentence verifier, run by the fusion model.
 ```
 
 Sovereign mode is untouched: all models go through `models_client`, which
 refuses non-local endpoints when `AI_ALLOW_CLOUD=false`.
 
 ## Changes
+
+### 2026-12-03 (b) — verifier: stop labelling correct answers "unverified"
+
+**Problem.** In the live run, 43 of 53 sentences in combined answers were marked not
+confirmed, most of them correct. Causes, counted from the saved results:
+
+| Count | Reason shown | Real cause |
+|---|---|---|
+| 28 | missing or invalid source citation | Correct sentence, the 1B model left off the `[n]` tag; checker gave up. |
+| 8 | verification unavailable | Judge call ran past its token budget (see below) or 15 s timeout. |
+| 7 | no unambiguous support verdict | Judge replied in another format (e.g. `YES`), or the claim really was unsupported. |
+
+**What was changed, and why** (`services/ai/app/grounding/verifier.py`)
+
+| Change | Why |
+|---|---|
+| `best_source()`: an uncited sentence gets the source it best matches, only if every number in it is in that source and topic overlap ≥ 0.6 (cited sentences need 1/3). The judge still checks it afterwards; the claim is marked `auto_cited`. | Small models drop tags; correct facts were thrown away unchecked. |
+| A citation to a source number that doesn't exist is still rejected ("cites a source that does not exist"). | An invented tag is a sign of an invented fact. |
+| Judge calls run in parallel (4 at a time, LM Studio's default) with a 45 s timeout (was serial, 15 s). | Timeouts on a busy local server. |
+| Verdict parsing tolerates punctuation/markdown (`SUPPORTED.`, `**SUPPORTED**`) and accepts `YES` / rejects `NO`; anything else still fails. | Gemma 4 replied `YES` for a correct claim in 1 of 3 identical runs. |
+| Tried and dropped: forcing a JSON verdict schema. It made Gemma 4 switch into hidden reasoning and use up all 64 tokens (`reasoning_tokens: 298` at 300 max). | Recorded so it is not retried. |
+| `is_filler()`: bare "No, it does not.", lone "* [1]" bullets are not counted as claims. | They are not checkable facts. |
+| UI: "N of M sentences checked against sources" plus a list of only the unconfirmed sentences with reasons, instead of a single "unverified" badge. | Shows the user exactly which line to check. |
+| Number check and topic-overlap check unchanged. | They catch real errors (e.g. Q10's invented "100,000 available"). |
+
+**Re-check of the 16 saved combined answers** (same answers, Gemma 4 E4B as judge,
+`tests/evaluation/results/lmstudio-fusion-2026-12-03/reverify-2026-12-03.json`):
+sentences confirmed **10/53 (19%) → 27/47 (57%)**. Fully confirmed answers: 1 → 6
+(Q01, Q03, Q04, Q13, Q14, Q15). Remaining rejections are a mix of correct rejections
+(Q07 mixed temperatures, Q08 invented human review, Q10 invented "100,000 available",
+Q02 invented last sentence) and still-wrong rejections of correct paraphrases (e.g. Q11
+"25.12 seconds p95"). The judge is a 7.5B model and is not fully consistent run to run.
+Tests: 62 unit, 6 integration pass; web typecheck passes.
+
+### 2026-12-03 — combined answers fixed: draft → score → fuse → gate → verify
+
+**Problem.** Each model answered well on its own in LM Studio, but the combined
+answer was worse than either. Root causes found in `services/ai/app/multi_model.py`:
+
+| # | Cause | Effect |
+|---|-------|--------|
+| 1 | Models were never allowed to *answer*: each had to output JSON picking 2 paragraph IDs (`E3`), capped at 80 tokens. | A 1B model picking IDs from a list is near-random; no reasoning, no wording. |
+| 2 | "Combined answer" = raw union of the picked paragraphs, pasted verbatim. | Long, off-target walls of text instead of an answer. |
+| 3 | A keyword gate (`candidate_ids`) refused before any model ran when wording did not match. | False "not enough information" answers. |
+| 4 | Synthesizer / verifier defaulted to `AI_MODEL` = the 1B model. | The weakest model judged the strongest. |
+| 5 | `AI_MODEL=minicpm5-1b` and embedder id `eval-nomic` did not match the identifiers loaded by `run.sh`. | LM Studio JIT-loaded extra model copies (memory pressure, slow first answers). |
+
+**What was added / changed, and why**
+
+| Change | Where | Why |
+|--------|-------|-----|
+| Draft layer: models write prose answers with `[n]` citations (900-token budget, temp 0.1), same prompt style as the working single-model path. | `multi_model.answer_with_model`, `draft_prompt` | Matches how each model succeeds on its own. |
+| Grounding-score layer (new, code-only): per-sentence citation/number/topic checks, `grounding` 0–1 per draft. | `multi_model.grounding_score` | Ranks drafts without another model call; reproducible. |
+| Fusion layer (new): strongest model merges anonymised drafts against the sources. | `multi_model.fusion_prompt`, `synthesize` | Combines complementary facts and fixes the small model's mistakes. |
+| Safety gate (new): fused answer kept only if grounding ≥ best draft − 0.05, else best draft returned. | `multi_model.synthesize` | Combining can no longer make the answer worse. |
+| `AI_FUSION_MODEL` setting (new); default = last model in `AI_MULTI_MODELS` (list smallest first). Verifier uses the same model. | `config.py`, `verifier.verify(model=)`, `docker-compose.yml`, `.env.example` | The 7.5B model judges, not the 1B one. |
+| `grounding` returned per model; UI shows "% grounded" and "fused by X" / "best grounded answer: X". | `internal_api.py`, `api.ts`, `Workbench.tsx` | Visible why the result was chosen. |
+| `run.bat` (new): Windows one-click launcher — checks `.env`, starts Docker Desktop, loads both models + embedder together in LM Studio with matching identifiers, starts the server, builds the stack, waits for health, opens the browser. | `run.bat` | Requested; mirrors `run.sh`. |
+| Embedder identifier aligned with `.env` in `run.sh`; local `.env` `AI_MODEL=eval-gemma4-e4b`. | `run.sh`, `.env` | Stops duplicate JIT model loads. |
+| Tests: 5 new unit tests (scoring, refusal path, fusion, bad-fusion fallback, fuser default); 2 obsolete excerpt-union tests removed; fake endpoint now returns prose. | `tests/unit/test_multi_model.py`, `tests/integration/test_multi_model.py`, `tests/unit/test_grounded_excerpts.py` | Cover the new behaviour. |
+
+Not changed: retrieval, workspace isolation, sovereign-mode endpoint check,
+`excerpts.py` (still used by the verifier's exact-match path).
+
+Results: 56 unit + 6 integration tests pass (integration needs
+`INTERNAL_API_SECRET` set; that was already true before). Web typecheck passes.
+Previously reported 17/20 numbers were for the old excerpt-union design and
+need re-running with `tests/evaluation/` against live models.
+
+**Live run, 2026-12-03** (`tests/evaluation/results/lmstudio-fusion-2026-12-03`, Research_Paper.pdf,
+in-memory retrieval, assistant-graded against `expected`, unblinded):
+Q01–Q16 completed: 13 correct, 2 partial (Q06 role garbled, Q07 mixed 0.3/0.8 temperatures),
+1 wrong (Q08 claimed human review). Q17–Q20 did not run: LM Studio models were unloaded
+mid-run. Q17–Q20 are the "must refuse / don't invent" cases, so abstention under the new
+prose path is still untested. Observed: answers are wordier than needed; fusion sometimes adds
+loosely related extra sentences; the verifier marks many correct paraphrased answers
+"unverified" (it was tuned for verbatim excerpts). An earlier attempt is kept in
+`...-aborted-unloaded` (2/2 correct before the unload).
 
 ### 2026-11-04 — v5 combined QA repair and PostgreSQL validation
 

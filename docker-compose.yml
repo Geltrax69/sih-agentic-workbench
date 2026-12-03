@@ -85,6 +85,8 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-http://host.docker.internal:11434/v1}
       AI_MODEL: ${AI_MODEL:-llama3.2}
       AI_MULTI_MODELS: ${AI_MULTI_MODELS:-}
+      AI_FUSION_MODEL: ${AI_FUSION_MODEL:-}
+      AI_VERIFIER_MODEL: ${AI_VERIFIER_MODEL:-}
       AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-nomic-embed-text}
       AI_ALLOW_CLOUD: ${AI_ALLOW_CLOUD:-false}
       AI_REASONING_EFFORT: ${AI_REASONING_EFFORT:-}

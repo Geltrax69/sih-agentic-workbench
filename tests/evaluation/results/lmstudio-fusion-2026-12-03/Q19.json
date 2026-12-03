@@ -1,0 +1,13 @@
+{
+  "case": {
+    "id": "Q19",
+    "category": "unanswerable",
+    "question": "How many real industrial customers have deployed this workbench in production?",
+    "expected": "Not stated; the manuscript reports no public deployment and uses a synthetic corpus, not customer-count data.",
+    "pages": [
+      9
+    ]
+  },
+  "wall_seconds": 0.037603250006213784,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

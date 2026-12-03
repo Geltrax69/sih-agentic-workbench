@@ -1,0 +1,13 @@
+{
+  "case": {
+    "id": "Q08",
+    "category": "limitation",
+    "question": "What does verified=true mean for answer memory in the manuscript, and how much generated text can be stored?",
+    "expected": "It reflects an ANSWER retrieval-gate decision rather than independent verification; up to 500 characters of generated text.",
+    "pages": [
+      4
+    ]
+  },
+  "wall_seconds": 0.04447049996815622,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

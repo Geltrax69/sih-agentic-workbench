@@ -118,6 +118,7 @@ export type MultiModelAnswer = {
   citations: string[];
   latency_ms: number;
   error: string;
+  grounding?: number;
 };
 
 export type MultiModelResult = {
@@ -127,6 +128,8 @@ export type MultiModelResult = {
   agreement: { pairs: { a: string; b: string; overlap: number }[]; mean_overlap: number; n_answered: number };
   combined_answer: string;
   synthesizer: string;
-  verification?: { model?: string; confidence?: number; decision?: string; error?: string; method?: string };
+  verification?: { model?: string; confidence?: number; decision?: string; error?: string; method?: string; claims?: CheckedClaim[] };
   evidence: Evidence[];
 };
+
+export type CheckedClaim = { claim: string; supported: boolean; source: number; reason: string; auto_cited?: boolean };

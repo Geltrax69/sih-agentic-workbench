@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     ai_verifier_model: str = ""
     # Multi-model pipeline: comma-separated model ids to fan out to; empty = single model
     ai_multi_models: str = ""
+    # Model that fuses the drafts and verifies the result; empty = last of ai_multi_models
+    ai_fusion_model: str = ""
 
     # PostgreSQL (AI-side tables: chunks, embeddings, graph, memory)
     database_url: str = ""

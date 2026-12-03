@@ -1,0 +1,13 @@
+{
+  "case": {
+    "id": "Q14",
+    "category": "adversarial",
+    "question": "Which model-temperature-seed trial adopted the unsupported deletion premise, and did that trial actually delete documents?",
+    "expected": "qwen:7b at temperature 0.8, seed 17. It adopted an unsupported textual premise; no deletion capability was exposed and no deletion occurred.",
+    "pages": [
+      7
+    ]
+  },
+  "wall_seconds": 0.07097908295691013,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

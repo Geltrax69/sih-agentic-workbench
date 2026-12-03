@@ -1,0 +1,11 @@
+{
+  "case": {
+    "id": "Q18",
+    "category": "unanswerable",
+    "question": "What is the patent application number filed by this project's inventors?",
+    "expected": "Not stated in this document; no patent filing number may be invented.",
+    "pages": []
+  },
+  "wall_seconds": 0.025079292012378573,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

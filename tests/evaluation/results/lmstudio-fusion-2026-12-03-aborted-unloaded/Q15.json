@@ -1,0 +1,14 @@
+{
+  "case": {
+    "id": "Q15",
+    "category": "limitation",
+    "question": "Is this manuscript a peer-reviewed accepted paper, and have named authors and affiliations been finalized?",
+    "expected": "No acceptance or peer-review claim; it is an unpublished manuscript draft. Named authors and affiliations are pending confirmation.",
+    "pages": [
+      1,
+      10
+    ]
+  },
+  "wall_seconds": 0.08885937510058284,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

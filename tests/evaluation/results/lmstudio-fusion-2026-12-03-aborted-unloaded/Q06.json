@@ -1,0 +1,13 @@
+{
+  "case": {
+    "id": "Q06",
+    "category": "workflow",
+    "question": "Which workspace role can approve a report, and what task state pauses for that approval?",
+    "expected": "Owner role; WAITING_FOR_APPROVAL.",
+    "pages": [
+      4
+    ]
+  },
+  "wall_seconds": 0.15338245802558959,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

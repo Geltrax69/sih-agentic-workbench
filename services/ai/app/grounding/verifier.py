@@ -15,13 +15,20 @@ the model swapped in facts from the sources and "verified" those instead.
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 
 from app import models_client
 from app.config import settings
 from app.grounding import excerpts
 
-VERIFY_TIMEOUT_SECONDS = 15.0
+# 15 s timed out on a busy local server (8 of 53 claims in the 2026-12-03 run).
+VERIFY_TIMEOUT_SECONDS = 45.0
+# LM Studio serves 4 parallel requests per model by default.
+VERIFY_PARALLEL = 4
+# Uncited sentence: attach the best-matching source only above this topic overlap
+# (stricter than the 1/3 a cited sentence needs) and only if all its numbers are there.
+AUTO_CITE_OVERLAP = 0.6
 
 _WORDS = {
     "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
@@ -98,8 +105,37 @@ def verify_prompt(evidence_block: str, statement: str) -> str:
 
 
 def parse_verdict(raw: str) -> bool:
-    """Only an unambiguous, exact verdict can pass."""
-    return raw.strip().upper() == "SUPPORTED"
+    """Only an unambiguous verdict can pass. Surrounding punctuation/markdown is
+    tolerated ("SUPPORTED.", "**SUPPORTED**"); any other word is not.
+
+    No JSON schema here on purpose: forcing one made Gemma 4 switch into hidden
+    reasoning and exhaust the token budget (2026-12-03 run)."""
+    # "YES" answers the prompt's question ("Does the source text say this?") just as
+    # unambiguously; Gemma 4 replied YES for a correct claim in 1 of 3 identical runs.
+    return raw.strip().strip(".!\"'`* \n").upper() in {"SUPPORTED", "YES"}
+
+
+def is_filler(sentence: str) -> bool:
+    """Not a checkable fact: bare "No, it does not.", a lone "* [1]" bullet, a heading."""
+    words = re.findall(r"[a-z]+", clean(sentence).lower())
+    content = [w for w in words if w not in _STOP and len(w) > 2]
+    return not content or (bool(re.match(r"^\W*(yes|no)\b", sentence, re.I)) and len(content) <= 2)
+
+
+def best_source(sentence: str, source_map: dict[int, str]) -> int | None:
+    """Source an uncited sentence most likely came from, or None if no source clearly backs it.
+
+    Small models often drop [n] tags (28 of 53 rejections in the 2026-12-03 run were
+    correct sentences with no tag). Matching is code-only; the judge still checks after.
+    """
+    best, best_overlap = None, 0.0
+    for n, text in source_map.items():
+        if missing_numbers(sentence, text):
+            continue
+        overlap = topic_overlap(sentence, text)
+        if overlap > best_overlap:
+            best, best_overlap = n, overlap
+    return best if best_overlap >= AUTO_CITE_OVERLAP else None
 
 
 def score(claims: list[dict], weak_evidence: bool) -> tuple[float, str]:
@@ -118,19 +154,25 @@ def score(claims: list[dict], weak_evidence: bool) -> tuple[float, str]:
     return confidence, "partially_verified" if ratio > 0 else "unverified"
 
 
-async def verify(evidence_block: str, question: str, answer: str) -> list[dict]:
+async def verify(evidence_block: str, question: str, answer: str, model: str | None = None) -> list[dict]:
     """[{claim, supported, source, reason}] for each factual sentence of the answer."""
-    claims = []
+    claims: list[dict] = []
+    pending: list[tuple[int, str]] = []          # (claim index, scoped sources) needing the judge
     source_map = excerpts.sources(evidence_block)
     for sentence in split_sentences(answer):
-        if is_absence(sentence):
+        if is_absence(sentence) or is_filler(sentence):
             continue
-        cited = _CITATION.search(sentence)
-        claim = {"claim": sentence, "source": int(cited.group(1)) if cited else 0}
         indices = [int(n) for n in _CITATION.findall(sentence)]
-        if not indices or any(n not in source_map for n in indices):
-            claims.append({**claim, "supported": False, "reason": "missing or invalid source citation"})
+        claim = {"claim": sentence, "source": indices[0] if indices else 0}
+        if any(n not in source_map for n in indices):
+            claims.append({**claim, "supported": False, "reason": "cites a source that does not exist"})
             continue
+        if not indices:
+            n = best_source(sentence, source_map)
+            if n is None:
+                claims.append({**claim, "supported": False, "reason": "missing source citation; no source clearly matches"})
+                continue
+            indices, claim = [n], {**claim, "source": n, "auto_cited": True}
         scoped = "\n".join(source_map[n] for n in indices)
         statement = re.sub(r"^(?:[-*>]\s+)+", "", excerpts.normalize(clean(sentence))).strip(' "').rstrip(".?!")
         if statement and any(re.search(r"(?<![\w.\-])" + re.escape(statement) + r"(?!\w)", excerpts.normalize(source_map[n])) for n in indices):
@@ -143,17 +185,26 @@ async def verify(evidence_block: str, question: str, answer: str) -> list[dict]:
         if topic_overlap(sentence, scoped) < 1 / 3:
             claims.append({**claim, "supported": False, "reason": "the sources do not discuss this"})
             continue
-        if len(claims) >= 12:
+        if len(pending) >= 12:
             claims.append({**claim, "supported": False, "reason": "verification claim budget exceeded"})
             continue
+        claims.append(claim)
+        pending.append((len(claims) - 1, scoped))
+
+    gate = asyncio.Semaphore(VERIFY_PARALLEL)
+
+    async def judge(i: int, scoped: str) -> None:
         try:
-            raw = await asyncio.wait_for(models_client.generate(
-                verify_prompt(scoped, clean(sentence)), max_tokens=64,
-                model=settings.ai_verifier_model or settings.ai_model,
-                temperature=0.0, reasoning_effort="none",
-            ), timeout=VERIFY_TIMEOUT_SECONDS)
+            async with gate:
+                raw = await asyncio.wait_for(models_client.generate(
+                    verify_prompt(scoped, clean(claims[i]["claim"])), max_tokens=64,
+                    model=model or settings.ai_verifier_model or settings.ai_model,
+                    temperature=0.0, reasoning_effort="none",
+                ), timeout=VERIFY_TIMEOUT_SECONDS)
             supported = parse_verdict(raw)
-            claims.append({**claim, "supported": supported, "reason": "" if supported else "no unambiguous support verdict"})
+            claims[i].update(supported=supported, reason="" if supported else "judge: not supported by the cited source")
         except Exception as exc:
-            claims.append({**claim, "supported": False, "reason": f"verification unavailable: {type(exc).__name__}"})
+            claims[i].update(supported=False, reason=f"verification unavailable: {type(exc).__name__}")
+
+    await asyncio.gather(*(judge(i, scoped) for i, scoped in pending))
     return claims

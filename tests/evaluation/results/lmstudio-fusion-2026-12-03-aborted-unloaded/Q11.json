@@ -1,0 +1,14 @@
+{
+  "case": {
+    "id": "Q11",
+    "category": "numeric",
+    "question": "What p95 latency did the 12-task AI workload record, and does the API-read throughput establish thousands of generated answers per second?",
+    "expected": "25.12 seconds p95. No: API reads and AI generation are different workloads.",
+    "pages": [
+      1,
+      7
+    ]
+  },
+  "wall_seconds": 0.038948291912674904,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

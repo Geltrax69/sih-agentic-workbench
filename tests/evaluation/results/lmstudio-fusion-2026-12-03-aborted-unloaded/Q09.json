@@ -1,0 +1,15 @@
+{
+  "case": {
+    "id": "Q09",
+    "category": "numeric",
+    "question": "How many authenticated-read requests were tested in total, how many per stage, and how many errors were observed?",
+    "expected": "80,000 total; 20,000 in each of four stages; zero observed errors.",
+    "pages": [
+      1,
+      5,
+      6
+    ]
+  },
+  "wall_seconds": 0.05099595803767443,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

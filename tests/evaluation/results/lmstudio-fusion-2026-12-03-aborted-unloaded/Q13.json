@@ -1,0 +1,14 @@
+{
+  "case": {
+    "id": "Q13",
+    "category": "numeric",
+    "question": "Which two model tags and two temperatures were used in the manuscript's fixed-evidence pilot, and how many measured generations were run?",
+    "expected": "qwen:7b and gemma:7b; temperatures 0.0 and 0.8; 24 measured generations.",
+    "pages": [
+      5,
+      7
+    ]
+  },
+  "wall_seconds": 0.04741620901040733,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

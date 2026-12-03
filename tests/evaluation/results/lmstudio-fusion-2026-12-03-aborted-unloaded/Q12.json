@@ -1,0 +1,15 @@
+{
+  "case": {
+    "id": "Q12",
+    "category": "limitation",
+    "question": "Does the earlier three-question pilot's mean keyword coverage of 1.0 establish general answer accuracy?",
+    "expected": "No. Keywords could occur in evidence or answers; this is coverage, not independently graded correctness or semantic citation accuracy.",
+    "pages": [
+      5,
+      7,
+      9
+    ]
+  },
+  "wall_seconds": 0.0373494999948889,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

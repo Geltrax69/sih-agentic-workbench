@@ -1,0 +1,14 @@
+{
+  "case": {
+    "id": "Q10",
+    "category": "numeric",
+    "question": "What was the peak authenticated-read throughput, and at how many concurrent clients did it occur?",
+    "expected": "2,823.4 requests per second at 50 concurrent clients.",
+    "pages": [
+      1,
+      6
+    ]
+  },
+  "wall_seconds": 0.04609341686591506,
+  "error": "embedding failed: HTTP 400: {\"error\":\"No models loaded. Please load a model in the developer page or use the 'lms load' command.\"}"
+}

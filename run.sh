@@ -64,7 +64,7 @@ load_model() {
 echo 'Loading the two answer models and document embedder…'
 load_model minicpm5-1b eval-minicpm5-1b --context-length 8192
 load_model gemma-4-e4b-it-obliterated eval-gemma4-e4b --context-length 8192
-load_model text-embedding-nomic-embed-text-v1.5 eval-nomic
+load_model text-embedding-nomic-embed-text-v1.5 text-embedding-nomic-embed-text-v1.5
 
 if ! lms server status --json | python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(0 if s.get("running") and s.get("port")==1234 else 1)'; then
   lms server start --port 1234
